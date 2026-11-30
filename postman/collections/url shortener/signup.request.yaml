@@ -1,0 +1,20 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/user/signup'
+order: 1000
+headers:
+  Content-Type: application/json
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+        const signupEmail = `url-shortener-${pm.variables.replaceIn('{{$guid}}')}@example.com`;
+        pm.collectionVariables.set('signup_email', signupEmail);
+body:
+  type: json
+  content: |-
+    {
+        "firstname": "Ishan",
+        "email": "{{signup_email}}",
+        "password": "password123"
+    }

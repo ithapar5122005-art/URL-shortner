@@ -1,0 +1,26 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/user/login'
+order: 2000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "email": "{{signup_email}}",
+        "password": "password123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+        pm.collectionVariables.set('token', '');
+        const json = pm.response.json();
+        const token = typeof json.token === 'string' ? json.token.trim() : '';
+        if (!token) {
+            console.error('Login response did not contain a token.');
+        } else {
+            pm.collectionVariables.set('token', token);
+            console.log('Login token saved to the collection variable.');
+        }

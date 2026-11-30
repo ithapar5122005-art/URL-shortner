@@ -1,0 +1,39 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/shorten'
+order: 3000
+auth:
+  type: noauth
+headers:
+  Content-Type: application/json
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+        pm.request.headers.remove('Authorization');
+        const savedToken = pm.collectionVariables.get('token');
+        const token = typeof savedToken === 'string'
+            ? savedToken.trim().replace(/^Bearer\s+/i, '')
+            : '';
+        const jwtPattern = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+        if (!jwtPattern.test(token)) {
+            throw new Error('Run the Login request successfully before shortening a URL.');
+        }
+        pm.request.headers.upsert({
+            key: 'Authorization',
+            value: `Bearer ${token}`,
+        });
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+        const response = pm.response.json();
+        const shortCode = typeof response.shortCode === 'string' ? response.shortCode.trim() : '';
+        if (shortCode) {
+            pm.collectionVariables.set('short_code', shortCode);
+        }
+body:
+  type: json
+  content: |-
+    {
+        "url": "https://example.com/some/long/path"
+    }

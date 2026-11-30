@@ -1,0 +1,14 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/{{short_code}}'
+order: 4000
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+        const shortCode = pm.collectionVariables.get('short_code');
+        if (typeof shortCode !== 'string' || !shortCode.trim()) {
+            throw new Error('Run the Shorten request successfully before following the short URL.');
+        }

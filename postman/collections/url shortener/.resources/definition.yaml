@@ -1,0 +1,11 @@
+$kind: collection
+name: URL Shortener
+variables:
+  - key: base_url
+    value: 'http://localhost:8000'
+  - key: token
+    value: ''
+  - key: signup_email
+    value: ''
+  - key: short_code
+    value: ''
